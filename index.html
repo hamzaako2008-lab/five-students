@@ -1,0 +1,443 @@
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+    /* الخطوط والتوجيه للعربية */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;700&display=swap');
+    body {
+        /* إزالة خلفية الجسم الأساسية لتجنب تضارب الأنماط مع Blogger */
+        padding: 0;
+        margin: 0;
+    }
+    .main-wrapper {
+        font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
+        direction: rtl;
+        text-align: right;
+        background-color: #f7f9fb;
+        color: #1f2937;
+        padding: 20px 0;
+    }
+    .container {
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        background-color: #ffffff;
+        padding: 32px;
+        border-radius: 16px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        /* ضمان أن الحاوية تتمركز في محرر Blogger */
+    }
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #374151;
+        padding-right: 0.5rem;
+        border-right: 4px solid #4f46e5;
+    }
+    .gemini-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<!-- المحتوى الرئيسي للتطبيق -->
+<div class="main-wrapper">
+    <div class="container">
+        <!-- العنوان الرئيسي ليتضمن اسم "حمزة" -->
+        <h1 class="text-3xl font-bold mb-4 text-gray-800 border-b pb-2">موقع حمزة: أداة تعلم اللغة الإسبانية</h1>
+        
+        <!-- النص الإسباني الأصلي -->
+        <div class="mb-6">
+            <h2 class="section-title">النص الأصلي (إسباني)</h2>
+            <div id="text-to-read" class="bg-indigo-50 border-indigo-200 border p-4 rounded-lg shadow-inner text-gray-700 leading-relaxed" lang="es" dir="ltr">
+                <p class="text-lg font-medium text-indigo-700 mb-2" style="direction: ltr; text-align: left;">Resumen Ejecutivo: Mi Pasión por el Español</p>
+                <p style="direction: ltr; text-align: left;">
+                    El autor se sintió atraído por el idioma español debido a su pasión, vitalidad y gran riqueza cultural, considerándolo la clave para acceder a grandes literatos y a música como el flamenco y la salsa. Su belleza melódica y su estructura fonética regular hacen que el proceso de aprendizaje sea placentero y atractivo. Además, el español es una lengua global que ofrece amplias oportunidades para viajar y comunicarse con cientos de millones من personas, proporcionando valiosas ventajas profesionales y personales. El compromiso continuo con este idioma le brinda al autor felicidad y un constante desafío.
+                </p>
+            </div>
+        </div>
+
+        <div id="results-area" class="space-y-6 mb-6">
+            <!-- منطقة عرض الترجمة -->
+            <div id="translation-result" class="hidden bg-yellow-50 border-yellow-200 border p-4 rounded-lg">
+                <h2 class="section-title text-yellow-800 border-yellow-500">الترجمة إلى العربية</h2>
+                <div id="translated-text" class="text-gray-800 mt-2"></div>
+            </div>
+
+            <!-- منطقة عرض شرح المفردات -->
+            <div id="vocabulary-result" class="hidden bg-green-50 border-green-200 border p-4 rounded-lg">
+                <h2 class="section-title text-green-800 border-green-500">شرح المفردات (للمساعدة في التعلم)</h2>
+                <div id="vocabulary-list" class="mt-2 space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- أزرار ووظائف TTS الأصلية -->
+        <div class="flex flex-col space-y-4">
+            
+            <!-- زر تحويل النص إلى كلام (TTS) -->
+            <button id="audio-button" class="gemini-button bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50" onclick="generateAudio()">
+                <svg id="play-icon" class="w-5 h-5 ml-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                </svg>
+                <svg id="loading-spinner-tts" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span id="button-text">تشغيل الملخص الصوتي (إسباني)</span>
+            </button>
+            
+            <!-- مشغل الصوت -->
+            <audio id="audio-player" class="w-full rounded-lg shadow-lg border border-gray-300 hidden" controls></audio>
+            
+            <!-- زر ترجمة النص -->
+            <button id="translate-button" class="gemini-button bg-yellow-600 hover:bg-yellow-700 text-white disabled:opacity-50" onclick="translateText()">
+                <span id="translate-button-text">✨ ترجمة النص إلى العربية</span>
+                <svg id="loading-spinner-translate" class="animate-spin h-5 w-5 text-white mr-2 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </button>
+
+            <!-- زر شرح المفردات -->
+            <button id="vocabulary-button" class="gemini-button bg-green-600 hover:bg-green-700 text-white disabled:opacity-50" onclick="explainVocabulary()">
+                <span id="vocabulary-button-text">✨ شرح المفردات الصعبة</span>
+                <svg id="loading-spinner-vocabulary" class="animate-spin h-5 w-5 text-white mr-2 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </button>
+
+        </div>
+        
+        <div id="error-message" class="mt-4 text-red-600 hidden bg-red-100 border border-red-400 p-3 rounded-lg"></div>
+
+    </div>
+</div>
+
+<script>
+    const audioPlayer = document.getElementById('audio-player');
+    const audioButton = document.getElementById('audio-button');
+    const translateButton = document.getElementById('translate-button');
+    const vocabularyButton = document.getElementById('vocabulary-button');
+    
+    const loadingSpinnerTTS = document.getElementById('loading-spinner-tts');
+    const loadingSpinnerTranslate = document.getElementById('loading-spinner-translate');
+    const loadingSpinnerVocabulary = document.getElementById('loading-spinner-vocabulary');
+    
+    const playIcon = document.getElementById('play-icon');
+    const buttonText = document.getElementById('button-text');
+    
+    const translateButtonText = document.getElementById('translate-button-text');
+    const vocabularyButtonText = document.getElementById('vocabulary-button-text');
+
+    const errorMessage = document.getElementById('error-message');
+    const textToRead = document.getElementById('text-to-read').textContent.trim();
+    
+    const translationResultDiv = document.getElementById('translation-result');
+    const translatedTextDiv = document.getElementById('translated-text');
+    const vocabularyResultDiv = document.getElementById('vocabulary-result');
+    const vocabularyListDiv = document.getElementById('vocabulary-list');
+
+    // لا تحتاج إلى مفتاح API هنا، سيتم توفيره تلقائيًا في بيئة التنفيذ
+    const API_KEY = ""; 
+
+    // دالة مساعدة لمعالجة استدعاء API مع ميزة التراجع الأسي (Exponential Backoff)
+    async function fetchWithBackoff(url, options, retries = 5, delay = 1000) {
+        for (let i = 0; i < retries; i++) {
+            try {
+                const response = await fetch(url, options);
+                if (response.ok) {
+                    return response;
+                }
+                if (response.status === 429 && i < retries - 1) { // Too Many Requests (Rate Limit)
+                    await new Promise(resolve => setTimeout(resolve, delay * (2 ** i) + Math.random() * 1000));
+                    continue;
+                }
+                // محاولة قراءة رسالة الخطأ من الجسم إن وجدت
+                let errorBody = await response.text();
+                try {
+                    const jsonBody = JSON.parse(errorBody);
+                    errorBody = jsonBody.error?.message || errorBody;
+                } catch {
+                    // ليس JSON
+                }
+                throw new Error(`API returned status ${response.status}: ${errorBody}`);
+            } catch (error) {
+                if (i === retries - 1) {
+                    throw error;
+                }
+                await new Promise(resolve => setTimeout(resolve, delay * (2 ** i) + Math.random() * 1000));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // TTS (تحويل النص إلى كلام) - وظيفة API
+    // ------------------------------------------------------------------
+
+    // دالة مساعدة لتحويل Base64 إلى ArrayBuffer
+    function base64ToArrayBuffer(base64) {
+        const binaryString = atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+    }
+
+    // دالة مساعدة لتحويل بيانات PCM الخام إلى ملف WAV قابل للتشغيل
+    function pcmToWav(pcmData, sampleRate) {
+        const numChannels = 1;
+        const bytesPerSample = 2; // 16-bit PCM
+
+        const buffer = new ArrayBuffer(44 + pcmData.length * bytesPerSample);
+        const view = new DataView(buffer);
+
+        // RIFF chunk
+        writeString(view, 0, 'RIFF');
+        view.setUint32(4, 36 + pcmData.length * bytesPerSample, true);
+        writeString(view, 8, 'WAVE');
+
+        // FMT chunk
+        writeString(view, 12, 'fmt ');
+        view.setUint32(16, 16, true); // Chunk size
+        view.setUint16(20, 1, true); // Audio format (1 for PCM)
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * numChannels * bytesPerSample, true); // Byte rate
+        view.setUint16(32, numChannels * bytesPerSample, true); // Block align
+        view.setUint16(34, bytesPerSample * 8, true); // Bits per sample
+
+        // DATA chunk
+        writeString(view, 36, 'data');
+        view.setUint32(40, pcmData.length * bytesPerSample, true);
+
+        // Write PCM data
+        let offset = 44;
+        for (let i = 0; i < pcmData.length; i++, offset += bytesPerSample) {
+            view.setInt16(offset, pcmData[i], true);
+        }
+
+        return new Blob([view], { type: 'audio/wav' });
+    }
+
+    function writeString(view, offset, string) {
+        for (let i = 0; i < string.length; i++) {
+            view.setUint8(offset + i, string.charCodeAt(i));
+        }
+    }
+
+    window.generateAudio = async function() {
+        const TTS_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent";
+        
+        errorMessage.classList.add('hidden');
+        audioPlayer.removeAttribute('src');
+        audioPlayer.classList.add('hidden');
+        
+        audioButton.disabled = true;
+        playIcon.classList.add('hidden');
+        loadingSpinnerTTS.classList.remove('hidden');
+        buttonText.textContent = "جاري إنشاء الصوت...";
+
+        try {
+            const payload = {
+                contents: [{ parts: [{ text: textToRead }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        // استخدام صوت يتناسب مع اللغة الإسبانية (Puck جيد للتعبير الحيوي)
+                        voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } 
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            const response = await fetchWithBackoff(`${TTS_API_URL}?key=${API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType;
+
+            if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                if (!sampleRateMatch) {
+                    throw new Error("لم يتم تحديد معدل العينة من mimeType.");
+                }
+                const sampleRate = parseInt(sampleRateMatch[1], 10);
+                
+                const pcmDataBuffer = base64ToArrayBuffer(audioData);
+                const pcm16 = new Int16Array(pcmDataBuffer);
+                
+                const wavBlob = pcmToWav(pcm16, sampleRate);
+                const audioUrl = URL.createObjectURL(wavBlob);
+
+                audioPlayer.src = audioUrl;
+                audioPlayer.classList.remove('hidden');
+                // لا تبدأ التشغيل تلقائياً بسبب قيود المتصفحات
+            } else {
+                const errorMsg = result?.candidates?.[0]?.finishReason || "فشل في الحصول على بيانات صوتية صالحة.";
+                throw new Error(errorMsg);
+            }
+
+        } catch (error) {
+            console.error("TTS Error:", error);
+            errorMessage.textContent = `حدث خطأ أثناء إنشاء الصوت: ${error.message}.`;
+            errorMessage.classList.remove('hidden');
+        } finally {
+            audioButton.disabled = false;
+            loadingSpinnerTTS.classList.add('hidden');
+            playIcon.classList.remove('hidden');
+            buttonText.textContent = "تشغيل الملخص الصوتي (إسباني)";
+        }
+    }
+    
+    // ------------------------------------------------------------------
+    // Translate (ترجمة النص) - وظيفة API
+    // ------------------------------------------------------------------
+
+    window.translateText = async function() {
+        const LLM_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+        
+        errorMessage.classList.add('hidden');
+        translationResultDiv.classList.add('hidden');
+
+        // تفعيل حالة التحميل
+        translateButton.disabled = true;
+        vocabularyButton.disabled = true;
+        translateButtonText.classList.add('hidden');
+        loadingSpinnerTranslate.classList.remove('hidden');
+
+        try {
+            const userQuery = `Translate the following Spanish text into a single, cohesive Arabic paragraph, maintaining the formal tone:\n\n---\n${textToRead}`;
+            const systemPrompt = "You are an expert translator specializing in Spanish to Arabic translation. Provide only the translated text.";
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const response = await fetchWithBackoff(`${LLM_API_URL}?key=${API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const translatedText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (translatedText) {
+                translatedTextDiv.innerHTML = translatedText.replace(/\n/g, '<br>');
+                translationResultDiv.classList.remove('hidden');
+            } else {
+                throw new Error("فشل في الحصول على ترجمة من نموذج اللغة.");
+            }
+
+        } catch (error) {
+            console.error("Translation Error:", error);
+            errorMessage.textContent = `حدث خطأ أثناء الترجمة: ${error.message}.`;
+            errorMessage.classList.remove('hidden');
+        } finally {
+            // استعادة حالة الأزرار
+            translateButton.disabled = false;
+            vocabularyButton.disabled = false;
+            translateButtonText.classList.remove('hidden');
+            loadingSpinnerTranslate.classList.add('hidden');
+        }
+    }
+    
+    // ------------------------------------------------------------------
+    // Vocabulary Explanation (شرح المفردات) - وظيفة API
+    // ------------------------------------------------------------------
+
+    window.explainVocabulary = async function() {
+        const LLM_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+        
+        errorMessage.classList.add('hidden');
+        vocabularyResultDiv.classList.add('hidden');
+        vocabularyListDiv.innerHTML = '';
+
+        // تفعيل حالة التحميل
+        translateButton.disabled = true;
+        vocabularyButton.disabled = true;
+        vocabularyButtonText.classList.add('hidden');
+        loadingSpinnerVocabulary.classList.remove('hidden');
+
+        try {
+            const userQuery = `From the following Spanish text, identify 5 challenging vocabulary words and provide a concise definition for each word in Arabic. The output must be a valid JSON array of objects with the structure: [{"word": "Spanish word", "arabicDefinition": "Arabic explanation"}].\n\n---\n${textToRead}`;
+            
+            const responseSchema = {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        "word": { "type": "STRING", "description": "The Spanish word." },
+                        "arabicDefinition": { "type": "STRING", "description": "The concise definition in Arabic." }
+                    },
+                    required: ["word", "arabicDefinition"]
+                }
+            };
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                }
+            };
+
+            const response = await fetchWithBackoff(`${LLM_API_URL}?key=${API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const jsonString = result.candidates?.[0]?.content?.parts?.[0]?.text;
+            
+            if (!jsonString) {
+                throw new Error("فشل في الحصول على بيانات JSON من نموذج اللغة.");
+            }
+
+            const vocabulary = JSON.parse(jsonString);
+
+            if (Array.isArray(vocabulary) && vocabulary.length > 0) {
+                vocabulary.forEach(item => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = 'p-3 bg-white rounded-md shadow-sm border border-green-200';
+                    wordElement.innerHTML = `
+                        <p class="font-bold text-green-700 text-lg" dir="ltr">${item.word}</p>
+                        <p class="text-gray-700 mt-1">${item.arabicDefinition}</p>
+                    `;
+                    vocabularyListDiv.appendChild(wordElement);
+                });
+                vocabularyResultDiv.classList.remove('hidden');
+            } else {
+                throw new Error("لم يتم العثور على مفردات صعبة أو كانت البيانات بتنسيق غير صحيح.");
+            }
+
+        } catch (error) {
+            console.error("Vocabulary Error:", error);
+            errorMessage.textContent = `حدث خطأ أثناء شرح المفردات: ${error.message}. يرجى المحاولة مرة أخرى.`;
+            errorMessage.classList.remove('hidden');
+        } finally {
+            // استعادة حالة الأزرار
+            translateButton.disabled = false;
+            vocabularyButton.disabled = false;
+            vocabularyButtonText.classList.remove('hidden');
+            loadingSpinnerVocabulary.classList.add('hidden');
+        }
+    }
+</script>
